@@ -11,10 +11,9 @@ JSON Files Structure
         "mesh": "" // mesh path (absolute or relative to JSON file)
     }],
 
-    "time": {                         // time-dependent problem
+    "time": {                         // time-dependent problem; two of tend, dt, and time_steps are required
         "tend": 1,                    // end time
-        "dt": 0.1,                    // time step size
-        "time_steps": 10,             // (alternativly) number of time steps
+        "dt": 0.1,                    // time step size (alternatively, "time_steps" sets the number of time steps)
         "integrator": "ImplicitEuler" // time integration method
     },
 
@@ -28,9 +27,9 @@ JSON Files Structure
         },
         "nonlinear": {
             "line_search": {
-                "method": "backtracking"
+                "method": "Backtracking"
             },
-            "solver": "newton"
+            "solver": "Newton"
         }
     },
 
@@ -56,17 +55,35 @@ JSON Files Structure
 }
 ```
 
+The comments in the examples of this page are only explanations: JSON files cannot contain comments. By default, `PolyFEM_bin` rejects inputs with unknown options. The [JSON specification](json_defaults_and_spec.md) lists all the options with their default values.
+
 Materials
 ---------
 
 Options:<br/>
 
-* **scalar_formulation**: `Helmholtz`, `Laplacian`, `Bilaplacian` (mixed)
-* **tensor_formulation**: `HookeLinearElasticity`, `LinearElasticity`, `NeoHookean`, `SaintVenant`, `IncompressibleLinearElasticity` (mixed), `Stokes` (mixed), `NavierStokes` (mixed)
+* **Scalar formulations**: `Helmholtz`, `Laplacian`, `Bilaplacian` (mixed)
+* **Tensor formulations**: `HookeLinearElasticity`, `LinearElasticity`, `NeoHookean`, `MooneyRivlin`, `IncompressibleOgden`, `UnconstrainedOgden`, `SaintVenant`, `IncompressibleLinearElasticity` (mixed), `Stokes` (mixed), `NavierStokes` (mixed)
 
-Each formulation has a set of material parameters that can be set alongside it in `materials`.
+Each formulation has a set of material parameters that can be set alongside it in `materials`. The mixed formulations also require the IDs of their finite element spaces, for example:
 
-See [formulations](details/formulations.md) for more details.
+```js
+"materials": {
+    "type": "Stokes",
+    "viscosity": 1,
+    "velocity_space_id": 0,
+    "pressure_space_id": 1
+},
+
+"space": {
+    "discr_order": [
+        {"fe_space": 0, "order": 2}, // velocity
+        {"fe_space": 1, "order": 1}  // pressure
+    ]
+}
+```
+
+See [formulations](details/formulations.md) for more details and the [JSON specification](json_defaults_and_spec.md) for the other materials, including fiber, thermoelastic, and fluid-structure interaction models.
 
 <!-- Problems
 --------
@@ -82,7 +99,18 @@ Time Integrators
 
 **Options**: `ImplicitEuler`, `ImplicitNewmark`, `BDF`
 
-The parameters for the time integration are stored inside the `"time_integrator_params"` field.
+The integrator is set in the `"integrator"` field of `"time"`, either by its name or, to change its parameters, as an object:
+
+```js
+"time": {
+    "tend": 1,
+    "dt": 0.1,
+    "integrator": {
+        "type": "BDF",
+        "steps": 2
+    }
+}
+```
 
 See [time integrators](details/time_integrators.md) for more details.
 
@@ -95,15 +123,17 @@ PolyFEM offers several linear solver options based on compilation options. For m
 
 **Options:** `AMGCL`, `Eigen::BiCGSTAB`, `Eigen::CholmodSupernodalLLT`, `Eigen::ConjugateGradient`, `Eigen::DGMRES`, `Eigen::GMRES`, `Eigen::LeastSquaresConjugateGradient`, `Eigen::MINRES`, `Eigen::PardisoLDLT`, `Eigen::PardisoLU`, `Eigen::SimplicialLDLT`, `Eigen::SparseLU`, `Eigen::UmfPackLU`, `Hypre`, `Pardiso`
 
+If `"solver"` is a list, PolyFEM uses the first solver of the list that is available. If it is not set, PolyFEM selects an available one.
+
 ### Nonlinear Solver
 
-**Options:** `newton`, `lbfgs`
+**Options:** `Newton`, `GradientDescent`, `StochasticGradientDescent`, `ADAM`, `StochasticADAM`, `BFGS`, `L-BFGS`; for optimizations with box constraints: `L-BFGS-B`, `MMA`
 
 See [solvers](details/solvers.md) for more details.
 
 ### Line Search
 
-**Options**: `backtracking`, `armijo`, `armijo_alt`, `more_thuente`
+**Options**: `RobustArmijo`, `Armijo`, `Backtracking`, `ResidualBacktracking`, `None`
 
 See [solvers](details/solvers.md) for more details.
 
@@ -112,22 +142,24 @@ Contact
 
 ```js
 "contact": {
-    "has_collision": false,           // Enable collision detection
-    "dhat": 0.03,                     // Barrier activation distance, check IPC paper
-    "mu": 0.0,                        // Coefficient of friction (0 disables friction)
-    "epsv": 1e-3,                     // Smoothing parameter for the transition between static and dynamic friction
-    "friction_iterations": 1,         // Friction lagging iterations (0 disables friction and < 0 indicates unlimited iterations)
-    "friction_convergence_tol": 1e-2, // Friction lagging convergence tolerance
-    "barrier_stiffness": "adaptive",
-}
+    "enabled": true,                      // Enable contact handling
+    "dhat": 1e-3,                         // Barrier activation distance, check IPC paper
+    "friction_coefficient": 0.0,          // Coefficient of friction (0 disables friction)
+    "epsv": 1e-3                          // Smoothing parameter for the transition between static and dynamic friction
+},
 
 "solver": {
     "contact": {
-        "broad_phase_method": "hash_grid",
-        "ccd_tolerance": 1e-6,
-        "ccd_max_iterations": 1e6
+        "friction_iterations": 1,         // Friction lagging iterations (0 disables friction and < 0 indicates unlimited iterations)
+        "friction_convergence_tol": 1e-2, // Friction lagging convergence tolerance
+        "barrier_stiffness": "adaptive",  // "adaptive" or a number
+        "CCD": {
+            "broad_phase": "hash_grid",
+            "tolerance": 1e-6,
+            "max_iterations": 1000000
+        }
     }
-},
+}
 ```
 
 See [contact](details/contact.md) for more details.
@@ -260,9 +292,8 @@ A plane selection. Everything on one side of the plane is selected.
 **Parameters:**
 
 * `normal`: normal of the plane ($n$-length array)
-* `point`: point on the plane (has priority over `offset`) ($n$-length array)
-    * (alternatively) `offset`: offset along the normal from the origin defining the point (float value)
-* `relative` (default: `false`): if the `point` is relative to the mesh's rest bounding box (does not apply to the offset)
+* `point`: point on the plane ($n$-length array)
+* `relative` (default: `false`): if the `point` is relative to the mesh's rest bounding box
 
 !!! example
     `{"normal": [1, 1, 0], "point": [0, 1, 0]}` will select points $x$ where $(x-p) \cdot n \ge 0$.
@@ -270,27 +301,33 @@ A plane selection. Everything on one side of the plane is selected.
 Restart
 -------
 
-For time-dependent simulation, the state variables ($u$, $v = \dot{u}$, and $a = \ddot{u}$) are exported using the following parameters:
+For time-dependent simulations, PolyFEM can write a checkpoint after every time step:
 
 ```js
 "output": {
-    "data": {
-        "state": "<path/to/state.hdf5>"
+    "checkpoint": {
+        "path": "checkpoint_{:04d}.hdf5"
     }
 }
 ```
 
-The path can be either absolute or relative to the output directory. The state will be saved in [HDF5](https://en.wikipedia.org/wiki/Hierarchical_Data_Format) format containing the keys `u`, `v`, and `a` for the solution, velocity, and acceleration, respectively.
+The path can be either absolute or relative to the output directory, and `{:04d}` is replaced by the index of the time step. A checkpoint is a self-contained [HDF5](https://en.wikipedia.org/wiki/Hierarchical_Data_Format) file: it stores the input JSON, the meshes, the solution, and the state of the time integrator.
 
-This file can then be used to initialize (or restart) the simulation from the saved state by specifying:
+To restart the simulation from a checkpoint run
+
+```bash
+PolyFEM_bin --checkpoint checkpoint_0010.hdf5 --output_dir <path/to/output/dir>
+```
+
+Alternatively, specify the checkpoint in a JSON file:
 
 ```js
 "input": {
-    "data": {
-        "state": "<path/to/state.hdf5>"
+    "checkpoint": {
+        "path": "<path/to/checkpoint_0010.hdf5>"
     }
 }
 ```
 
 !!! note
-    When restarting the simulation it is necessary to also specify the `"time": {"t0": <start_time>}` parameter for the starting time. Otherwise, it will assume a starting time of `0`.
+    The simulation continues at the time of the checkpoint, with the settings and the remaining time steps that are stored in it. The other settings of the JSON file are not used.
