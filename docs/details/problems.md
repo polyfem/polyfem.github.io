@@ -12,76 +12,92 @@
     }
 </style>
 
-Each problem has a specific set of optional `problem_params` described here.
-
 ## Generic
 
-### GenericScalar
+A generic problem is defined by the right-hand side and the boundary values in `boundary_conditions` and, for time-dependent problems, by the initial values in `initial_conditions`. See [boundary conditions](../tutorials/getting_started.md#boundary-conditions) for more details.
+
+### Scalar
 * **Has exact solution:** false
-* **Time-dependent:** false
+* **Time-dependent:** user-selected
 * **Form:** scalar
 * **Description:** solves for generic scalar problem with specified rhs
 * **Options:**
 ```js
-"rhs": 3                            // Rhs of the problem
-"dirichlet_boundary": [             // List of Dirichlet boundaries
-{
-    "id": 1,                        // Boundary id
-    "value": 0                      // Boundary value
-},
-{
-    "id": 2,                        // Boundary id
-    "value": "sin(x)+y"             // Formulas are supported
-}],
-"neumann_boundary": [               // List of Neumann boundaries
-{
-    "id": 3,                        // Boundary id
-    "value": 1,                     // Boundary value
-},
-{
-    "id": 4,                        // Boundary id
-    "value": "x^2"                  // Formulas are supported
-}]
+"boundary_conditions": {
+    "rhs": 3,                           // Rhs of the problem
+    "dirichlet_boundary": [             // List of Dirichlet boundaries
+    {
+        "id": 1,                        // Boundary id
+        "value": 0                      // Boundary value
+    },
+    {
+        "id": 2,                        // Boundary id
+        "value": "sin(x)+y"             // Formulas are supported
+    }],
+    "neumann_boundary": [               // List of Neumann boundaries
+    {
+        "id": 3,                        // Boundary id
+        "value": 1                      // Boundary value
+    },
+    {
+        "id": 4,                        // Boundary id
+        "value": "x^2"                  // Formulas are supported
+    }]
+}
 ```
 
-### GenericTensor
+### Tensor
 * **Has exact solution:** false
 * **Time-dependent:** user-selected
 * **Form:** tensor
 * **Description:** solves for generic tensor problem with specified body forces
 * **Options:**
 ```js
-"rhs": [1, 2, 3]                    // Rhs of the problem
-"dirichlet_boundary": [             // List of Dirichelt boundaries
-{
-    "id": 1,                        // Boundary id
-    "value": [0, 0, 0],             // Boundary vector value
-    "dimension": [                  // Which dimension are Dirichelt
+"boundary_conditions": {
+    "rhs": [1, 2, 3],                   // Rhs of the problem
+    "dirichlet_boundary": [             // List of Dirichlet boundaries
+    {
+        "id": 1,                        // Boundary id
+        "value": [0, 0, 0],             // Boundary vector value
+        "dimension": [                  // Which dimension are Dirichlet
             true,
             true,
-            false                   // In this case z is free
+            false                       // In this case z is free
         ]
+    },
+    {
+        "id": 2,                        // Boundary id
+        "value": ["sin(x)+y", "z^2", 0] // Formulas are supported
+    }],
+    "neumann_boundary": [               // List of Neumann boundaries
+    {
+        "id": 3,                        // Boundary id
+        "value": [0, 0, 0]              // Boundary vector value
+    },
+    {
+        "id": 4,                        // Boundary id
+        "value": ["sin(z)+y", "z^2", 0] // Formulas are supported
+    }]
 },
-{
-    "id": 2,                        // Boundary id
-    "value": ["sin(x)+y", "z^2", 0] // Formulas are supported
-}],
-"neumann_boundary": [               // List of Neumann boundaries
-{
-    "id": 3,                        // Boundary id
-    "value": [0, 0, 0]              // Boundary vector value
-},
-{
-    "id": 4,                        // Boundary id
-    "value": ["sin(z)+y", "z^2", 0] // Formulas are supported
-}],
-"is_time_dependent": false,
-"initial_solution": [0, 0, 0],
-"initial_velocity": [0, 0, 0],
-"initial_acceleration": [0, 0, 0]
+"initial_conditions": {                 // Only for time-dependent problems
+    "solution": [{"id": 1, "value": [0, 0, 0]}],    // Initial values per volume id
+    "velocity": [{"id": 1, "value": [0, 0, 0]}],
+    "acceleration": [{"id": 1, "value": [0, 0, 0]}]
+}
 ```
 
 ## Specific
+
+PolyFEM contains problems with a predefined right-hand side and boundary conditions. They are selected with `preset_problem`; the options of a problem are set next to its type:
+
+```js
+"preset_problem": {
+    "type": "TorsionElastic",
+    "n_turns": 0.5
+}
+```
+
+The boundary ids are the ones assigned by [`"surface_selection": {"threshold": 1e-7}`](../tutorials/getting_started.md#boundary-conditions). The [JSON specification](../json_defaults_and_spec.md) lists all the problems.
 
 ### CompressionElasticExact
 * **Has exact solution:** true
@@ -104,7 +120,7 @@ f_{3D}(x,y,z) &= -\begin{bmatrix}(xy + x^2 + y^3 + 6z)/14\\ (zx - z^3 + xy^2 + 3
 * **Has exact solution:** false
 * **Time-dependent:** false
 * **Form:** tensor
-* **Description:** solve for zero right-hand side, and 0.25 for boundary id 1
+* **Description:** solve for zero right-hand side, [1, 0, 0] for boundary id 4, and zero for the other boundaries
 
 ### Elastic
 * **Has exact solution:** false
@@ -141,19 +157,6 @@ f_{3D}(x,y,z) &= \begin{bmatrix}(xy + x^2 + y^3 + 6z)/80\\ (xz - z^3 + xy^2 + 3x
 * **Form:** scalar
 * **Description:** solves for the 2D and 3D Franke function
 
-### Gravity
-* **Has exact solution:** false
-* **Time-dependent:** true
-* **Form:** tensor
-* **Description:** solves for 0.1 body force in y direction and zero for boundary 4
-
-### Kernel
-* **Has exact solution:** true
-* **Time-dependent:** false
-* **Form:** scalar/tensor
-* **Description:** solves the omogenous PDE with `n_kernels` kernels placed on the bounding box at `kernel_distance`
-* **Options:** `n_kernels` sets the number of kernels, `kernel_distance` sets the distance from the bounding box
-
 ### Linear
 * **Has exact solution:** true
 * **Time-dependent:** false
@@ -176,48 +179,6 @@ f_{3D}(x,y,z) &= \begin{bmatrix}-(y + x + z)/50\\ -(3x + y - z)/50\\ -(x + y - 2
 * **Time-dependent:** false
 * **Form:** scalar
 * **Description:** solve for -10 for rhs, and zero Dirichelt boundary condition
-
-### PointBasedTensor
-* **Has exact solution:** false
-* **Time-dependent:** false
-* **Form:** tensor
-* **Description:** solves for point-based boudary conditions
-* **Options:**
-```js
-"scaling": 1,               // Scaling factor
-"rhs": 0,                   // Right-hand side
-"translation": [0, 0, 0]    // Translation
-"boundary_ids": [           // List of Dirichelt boundaries
-{
-    "id": 1,                // Boundary id
-    "value": [0, 0, 0]      // Boundary vector value
-},
-{
-    "id": 2,
-    "value": {              // Rbf interpolated value
-        "function": "",     // Function file
-        "points": "",       // Points file
-        "rbf": "gaussian",  // Rbf kernel
-        "epsilon": 1.5,     // Rbf epsilon
-        "coordinate": 2,    // Coordinate to ignore
-
-        "dimension": [      // Which dimension are Dirichlet
-            true,
-            true,
-            false           // In this case z is free
-        ]
-    }
-},
-{
-    "id": 2,
-    "value": {              // Rbf interpolated value
-        "function": "",     // Function file
-        "points": "",       // Points file
-        "triangles": "",    // Triangles file
-        "coordinate": 2,    // Coordinate to ignore
-    }
-}]
-```
 
 ### Quadratic
 * **Has exact solution:** true
@@ -253,12 +214,6 @@ f(x,y,z) &= \sin(10x)\sin(10y)\sin(10z)
 * **Form:** scalar
 * **Description:** solve for extreme problem to test errors for high order discretizations
 
-### TimeDependentFlow
-* **Has exact solution:** false
-* **Time-dependent:** true
-* **Form:** tensor
-* **Description:** solve for zero right-hand side, [0.25, 0, 0] for boundary id 1/3, [0, 0, 0] for 7, and zero inital velocity
-
 ### TimeDependentScalar
 * **Has exact solution:** false
 * **Time-dependent:** true
@@ -275,7 +230,7 @@ f(x,y,z) &= \sin(10x)\sin(10y)\sin(10z)
 ### Zero_BC
 - **Has exact solution:** true
 - **Time-dependent:** false
-- **Form:** tensor
+- **Form:** scalar
 - **Description:** solve for
 
 \begin{align}

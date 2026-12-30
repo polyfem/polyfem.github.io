@@ -29,7 +29,9 @@
             "solver": ["Eigen::PardisoLDLT", "Eigen::CholmodDecomposition"]
         },
         "nonlinear": {
-            "x_delta": 1e-05
+            "x_delta_tol": 1e-05,
+            "norm_type": "Linf",
+            "allow_non_grad_convergence": true
         },
         "advanced": {
             "lump_mass_matrix": true

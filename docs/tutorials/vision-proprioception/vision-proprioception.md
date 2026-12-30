@@ -63,7 +63,7 @@ Furthermore, `is obstacle` permits the definition of a mesh as part of the envir
 
 In the previous section, we defined the simulation-required `geometry`. Following that, we must define their material properties and initial conditions. In the `"initial_conditions"` section, we assign the mesh with volume selection value `1` and an initial velocity of `[2, 0, 2]`. Next, in the `materials` section, we use `NeoHookean` for non-linear elasticity and define Young's modulus `E`, Poisson's ratio `nu`, and density `rho`.
 
-Next, we define time step size as `dt` and time steps as the number of steps. `enable` in the `contact` determines whether collision detection and friction calculation are considered. And `boundary conditions` permit us to add gravity to the simulation with ease.
+Next, we define time step size as `dt` and time steps as the number of steps. `enabled` in the `contact` determines whether collision detection and friction calculation are considered. And `boundary conditions` permit us to add gravity to the simulation with ease.
 
 ```json
 {
@@ -111,15 +111,16 @@ Next, we define time step size as `dt` and time steps as the number of steps. `e
         },
         "nonlinear": {
             "line_search": {
-                "method": "backtracking"
+                "method": "Backtracking"
             },
-            "grad_norm": 0.001,
-            "use_grad_norm": false
+            "x_delta_tol": 0.001,
+            "norm_type": "Linf",
+            "allow_non_grad_convergence": true
         },
         "contact": {
             "friction_iterations": 20,
             "CCD": {
-                "broad_phase": "STQ"
+                "broad_phase": "hash_grid"
             }
         }
     },

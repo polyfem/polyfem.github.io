@@ -12,7 +12,7 @@
     }
 </style>
 
-The following formulations are available in the PolyFEM list of possible formulations. The constants can be set in `params`. All formulations support boundary conditions. For the elasticity formulations we output:
+The following formulations are available in the PolyFEM list of possible formulations; the [JSON specification](../json_defaults_and_spec.md) lists all of them. The constants can be set in `materials`. All formulations support boundary conditions. The mixed formulations use several finite element spaces, whose IDs are set in `materials` next to the constants (see [materials](../json.md#materials)). For the elasticity formulations we output:
 
 **Cauchy stress tensor**
 
@@ -43,6 +43,7 @@ where \(\Psi\) is the energy density, \(F\) the deformation gradient, and \(J=\d
 
 ### Bilaplacian (mixed)
 * **Constants:** none
+* **Spaces:** `solution_space_id`, `auxiliary_space_id`
 * **Description:** solve for \(-\Delta^2 u = f\)
 
 ### Helmholtz
@@ -60,7 +61,7 @@ where \(\Psi\) is the energy density, \(F\) the deformation gradient, and \(J=\d
 \]
 
 ### Hooke Linear Elasticity
-* **Constants:**  `elasticity_tensor`, `E`/`nu`, `lambda`/`mu`
+* **Constants:**  `elasticity_tensor`, `E`/`nu`
 * **Description:** solve for $-\text{div}(\sigma[u]) = f$ where
 
 \[
@@ -71,6 +72,7 @@ where $C$ is the elasticity tensor
 
 ### Incompressible Linear Elasticity (mixed)
 * **Constants:** `E`/`nu`, `lambda`/`mu`
+* **Spaces:** `displacement_space_id`, `pressure_space_id`
 * **Description:** solve for
 
 \begin{align}
@@ -79,7 +81,7 @@ where $C$ is the elasticity tensor
 \end{align}
 
 ### Saint Venant–Kirchoff Elasticity
-* **Constants:** `elasticity_tensor`, `E`/`nu`, `lambda`/`mu`
+* **Constants:** `elasticity_tensor`, `E`/`nu`
 * **Description:** solve for $-\text{div}(\sigma[u]) = f$ where
 
 \[
@@ -100,7 +102,7 @@ where $C$ is the elasticity tensor
 
 ### Mooney-Rivlin Elasticity
 
-* **Constants:** `c1`/`c2`/`k=1`
+* **Constants:** `c1`/`c2`/`k`
 * **Description:** solve for $-\text{div}(\sigma[u]) = f$ where $\sigma[u]=\nabla_u \Psi[u]$. The energy density $\Psi$ is
 
 \[
@@ -175,6 +177,7 @@ The above corresponds to the viscous Piola-Kirchhoff stress
 
 ### Stokes (mixed)
 * **Constants:** `viscosity` ($\nu$)
+* **Spaces:** `velocity_space_id`, `pressure_space_id`
 * **Description:** solve for
 
 \begin{align}
@@ -184,6 +187,7 @@ The above corresponds to the viscous Piola-Kirchhoff stress
 
 ### Navier–Stokes (mixed)
 * **Constants:** `viscosity` ($\nu$)
+* **Spaces:** `velocity_space_id`, `pressure_space_id`
 * **Description:** solve for
 
 \begin{align}
