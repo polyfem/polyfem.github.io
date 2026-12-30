@@ -421,8 +421,8 @@ and set them with Dirichlet boundary conditions, it will be essentially identica
 
 ### Neumann
 
-!!! warning
-    Nodal Neumann boundary conditions are not yet supported in PolyFEM, so we will setup a similar scene using surface selection.
+!!! note
+    Neumann boundary conditions apply to surfaces, so we will setup a similar scene using surface selection. To prescribe forces at the nodes of a point selection use `"nodal_neumann_boundary"`.
 
 We can also add extra forces to part of the vertices of simulated volumetric objects in addition to gravity. This can be similarly realized by specifying the `"neumann_boundary"` like how we did for Dirichlet boundary conditions above:
 
@@ -528,7 +528,7 @@ Here in this demo note that we used a smaller time step size at `0.005`s as this
 
 #### Time Integration Accuracy
 
-Nonlinear solver accuracy determines how accurate the dynamic time step solve is satisfied. To set the requested nonlinear solver accuracy, we can use the `solver/nonlinear/grad_norm` key to set Newton tolerance on the infinity norm of the Newton increment.
+Nonlinear solver accuracy determines how accurate the dynamic time step solve is satisfied. To set the requested nonlinear solver accuracy, we can use the `solver/nonlinear/x_delta_tol` key to set the tolerance on the norm of the Newton increment, and the `solver/nonlinear/norm_type` key to select the infinity norm (`"Linf"`).
 
 So far, we have used
 
@@ -536,13 +536,17 @@ So far, we have used
 {
     "solver": {
         "nonlinear": {
-            "grad_norm": 1e-05
+            "x_delta_tol": 1e-05,
+            "norm_type": "Linf",
+            "allow_non_grad_convergence": true
         }
     }
 }
 ```
 
-The solver will stop once the current Newton increment cannot change any nodal position larger than `1e-5` m even if a full step is taken. Reducing this improves accuracy, but note that the compute cost can then go up.
+The solver will stop once the current Newton increment cannot change any nodal position by more than `1e-5` times the characteristic length of the scene, even if a full step is taken. The characteristic length is the diagonal of the bounding box of the simulated objects, unless it is set with `solver/advanced/characteristic_length`. Reducing the tolerance improves accuracy, but note that the compute cost can then go up.
+
+The criterion on the gradient norm (`"grad_norm_tol"`), which PolyFEM uses by default, stays active, and the solver stops at the first criterion that is satisfied. With `"allow_non_grad_convergence": true` stopping because of the increment is logged as a success instead of an error. See [solvers](../../details/solvers.md) for more details.
 
 #### Contact Accuracy
 
