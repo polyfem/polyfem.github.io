@@ -96,12 +96,21 @@ We will go over the JSON script section by section. The complete JSON file can b
 ```json
 {
     "geometry": {
-        "mesh": "cubes_v22.msh"
+        "mesh": "cubes_v41.msh",
+        "surface_selection": [{
+            "id": 1,
+            "box": [[0, 0, 0], [0.001, 1, 1]],
+            "relative": true
+        }, {
+            "id": 3,
+            "box": [[0.999, 0, 0], [1, 1, 1]],
+            "relative": true
+        }]
     }
 }
 ```
 
-The `"geometry"` section specifies all required simulation geometry data. The `"mesh"` field defines the path to the volumetric mesh file. In this tutorial, only the `cubes_v22.msh` file from fTetwild will be utilized.
+The `"geometry"` section specifies all required simulation geometry data. The `"mesh"` field defines the path to the volumetric mesh file. In this tutorial, only the `cubes_v41.msh` file from fTetwild will be utilized. The `"surface_selection"` field assigns the ID 1 to the left side of the mesh and the ID 3 to its right side, using [boxes](../../json.md#box) relative to the bounding box of the mesh.
 
 ### Boundary Conditions
 
@@ -120,7 +129,7 @@ The `"geometry"` section specifies all required simulation geometry data. The `"
 }
 ```
 
-In `boundary conditions`, we permit the `left box` and `right box` sections to have Dirichlet boundaries that move along the x-axis as a function of time `t`. Here we use the default boundary IDs assigned described [here](../../getting_started/#boundary-conditions).
+In `boundary conditions`, we permit the `left box` and `right box` sections to have Dirichlet boundaries that move along the x-axis as a function of time `t`. Here we use the boundary IDs assigned by the `"surface_selection"` above.
 
 The `rhs` is defined as `[0, 0, 0]`, which indicates that the simulation has no prescribed body forces (i.e., no gravity).
 
@@ -152,7 +161,7 @@ The `rhs` is defined as `[0, 0, 0]`, which indicates that the simulation has no 
 
 In the `materials` section, we assign identical material properties to the left and right boxes but use a softer material for the middle box.
 
-The volume IDs in this case are loaded directly from the `cubes_v22.msh` file. fTetWild automatically assigns these labels based on which domain the elements falls in the CSG.
+The volume IDs in this case are loaded directly from the `cubes_v41.msh` file. fTetWild automatically assigns these labels based on which domain the elements falls in the CSG.
 
 !!! warning
     Loading volume IDs from the mesh file is currently only supported with version 4.1 MSH files (both ASCII and binary).
@@ -191,11 +200,10 @@ We enable contact by defining a `"contact"` section as above.
         },
         "nonlinear": {
             "line_search": {
-                "method": "backtracking"
+                "method": "Backtracking"
             },
-            "solver": "newton",
-            "grad_norm": 1e-05,
-            "use_grad_norm": true
+            "solver": "Newton",
+            "grad_norm_tol": 1e-05
         },
         "advanced": {
             "lump_mass_matrix": true

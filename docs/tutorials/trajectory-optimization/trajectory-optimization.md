@@ -13,13 +13,13 @@ In this tutorial, we will demonstrate how to use polyfem to optimize the initial
 The following items are necessary to complete this tutorial. To reproduce the experiment, you can feel free to use either the given mesh files or your own mesh.
 
 - [ ] [Build PolyFEM](../../cxx_index.md)
-- [ ] [Download File: square.obj](https://github.com/polyfem/polyfem-data/blob/main/contact/meshes/2D/simple/square.obj)
-- [ ] [Download File: circle.msh](https://github.com/polyfem/polyfem-data/blob/main/differentiable/circle.msh)
-- [ ] [Download File: barycenter-opt.json](https://github.com/polyfem/polyfem-data/blob/main/differentiable/optimizations/initial-condition-trajectory-opt/run.json)
-- [ ] [Download File: barycenter.json](https://github.com/polyfem/polyfem-data/blob/main/differentiable/optimizations/initial-condition-trajectory-opt/barycenter.json)
-- [ ] [Download File: barycenter-target.json](https://github.com/polyfem/polyfem-data/blob/main/differentiable/optimizations/initial-condition-trajectory-opt/barycenter-target.json)
+- [ ] [Download File: square.obj](https://github.com/polyfem/differentiability-data/blob/main/optimizations/initial-condition-trajectory-opt/square.obj)
+- [ ] [Download File: circle.msh](https://github.com/polyfem/differentiability-data/blob/main/circle.msh)
+- [ ] [Download File: barycenter-opt.json](https://github.com/polyfem/differentiability-data/blob/main/optimizations/initial-condition-trajectory-opt/run.json)
+- [ ] [Download File: barycenter.json](https://github.com/polyfem/differentiability-data/blob/main/optimizations/initial-condition-trajectory-opt/barycenter.json)
+- [ ] [Download File: barycenter-target.json](https://github.com/polyfem/differentiability-data/blob/main/optimizations/initial-condition-trajectory-opt/barycenter-target.json)
 
-The files can also be found at [polyfem-data](https://github.com/polyfem/polyfem-data/blob/main/differentiable/optimizations/initial-condition-trajectory-opt/).
+The files can also be found at [differentiability-data](https://github.com/polyfem/differentiability-data/tree/main/optimizations/initial-condition-trajectory-opt).
 
 ### Build PolyFEM
 
@@ -170,10 +170,13 @@ The `output` contains options regarding the logging of the optimization, here `o
 ```json
     "solver": {
         "nonlinear": {
-            "history_size": 2,
-            "grad_norm": 1e-4
+            "solver": "L-BFGS",
+            "L-BFGS": {
+                "history_size": 2
+            },
+            "grad_norm_tol": 1e-4
         }
     }
 ```
 
-The `solver` contains options of the nonlinear solver for the optimization. Since our forward problem and inverse problem share the same nonlinear solver code, the options of the inverse problem are the same as in the forward problem. However, since we can't compute the second order derivatives of the inverse problem, the Newton's method is not available here. By default the solver is [L-BFGS](https://github.com/yixuan/LBFGSpp), a quasi-Newton method using a limited amount of memory.
+The `solver` contains options of the nonlinear solver for the optimization. Since our forward problem and inverse problem share the same nonlinear solver code, the options of the inverse problem are the same as in the forward problem. However, since we can't compute the second order derivatives of the inverse problem, the Newton's method is not available here. We use [L-BFGS](https://github.com/yixuan/LBFGSpp), a quasi-Newton method using a limited amount of memory.

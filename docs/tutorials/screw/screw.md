@@ -26,7 +26,7 @@ The data needed in this tutorial can be found [here](https://github.com/KraftOre
 
 ## Overview
 
-In these tutorials, the bolt will be screwed into the nut in several different ways. The tutorials can also be found at [Github: Screw tutorials](https://github.com/KraftOreo/Screw_Polyfem_Tutorial). The screw is represented as a [volume mesh](../../../json/#meshes)
+In these tutorials, the bolt will be screwed into the nut in several different ways. The tutorials can also be found at [Github: Screw tutorials](https://github.com/KraftOreo/Screw_Polyfem_Tutorial). The screw is represented as a [volume mesh](../../../json/#mesh)
 
 ```json
 "geometry": [{
@@ -90,7 +90,7 @@ To view the whole JSON file for this case, please go to [screw.json](https://git
 To run this JSON with PolyFEM, please go to the GitHub repo [Github: Screw tutorials](https://github.com/KraftOreo/Screw_Polyfem_Tutorial) and run the following in your terminal
 
 ```shell
-polyfem --json screws.json --output_dir results
+polyfem --json screw.json --output_dir results
 ```
 
 ## Constrained Rotation but Free Movement in the Direction of Feed
@@ -151,10 +151,10 @@ In addition to constraining the top part of the bolt to simulate an actuator, we
   <img width="50%" src="../side_bc.png">
 </center>
 
-In this case, the `"boundary_sidesets"` becomes:
+In this case, the `"surface_selection"` of the bolt becomes:
 
 ```json
- "boundary_sidesets": [{
+"surface_selection": [{
     "id": 2,
     "axis": -3,
     "position": -0.039

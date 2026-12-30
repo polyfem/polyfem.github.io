@@ -29,7 +29,7 @@ To setup and run this simulation create a JSON file (for example, `run.json`) co
     "output": {
         "json": "stats.json",
         "paraview": {
-            "file_name": "<result.vtu>"
+            "file_name": "result.vtu"
         }
     },
 
@@ -52,15 +52,15 @@ Refer to the [JSON API](../../json) for a the full description of JSON parameter
 Boundary Conditions
 -------------------
 
-PolyFEM uses boundary tags to mark boundary primitives (edges in 2D and faces in 3D). By default:
+PolyFEM uses boundary tags to mark boundary primitives (edges in 2D and faces in 3D). The selection `"surface_selection": {"threshold": 1e-07}` in the example above assigns the tags from the bounding box of the mesh:
 
-- in 2D all edges whose barycenter is close up to 1e-7 to the left side of the bounding box get the tag 1, the right side gets 3, bottom 2, and top 4. Any other boundary gets 7.
-- in 3D the threshold is a bit larger (1e-2) and x-direction gets 1, 3, y-direction gets 2, 4, and z-direction gets 5, 6. Any other boundary gets 7.
+- in 2D all edges whose barycenter is closer than the threshold to the left side of the bounding box get the tag 1, the right side gets 3, bottom 2, and top 4. Any other boundary gets 7.
+- in 3D the x-direction gets 1, 3, y-direction gets 2, 4, and z-direction gets 5, 6. Any other boundary gets 7.
 
 You can also specify a file containing a list of integers per each edge/face of the mesh indicating the tag in the JSON.
 
 If you want to run the *real* plate-with-hole problem, set the correct Lamé constants in `"materials"`, and specify the proper boundary conditions in `"boundary_conditions"`. For this example, we want Neumann boundary condition of `[100, 0]` (a force of 100 in $x$) applied to the whole right side (pulling), so in the `"neumann_boundary"` array of `"boundary_conditions"`, we add an entry with `"id": 3` and `"value": [100, 0]`.
-For the two Dirichlet, it is a bit more complicated because we want reflective boundary conditions, that is we want to fix only one of the two coordinates. For instance, the right part of the mesh (`"id": 1`) needs to be fixed in $x$ (or equivalent can move only in $y$-direction). To do so we add an entry to the `"dirichlet_boundary"` array with `"id": 1` and `"value": [0, 0]`, that is zero displacements, and specify which `"dimension"` these boundaries need to be applied, in this case, only the $x$-direction so `"dimension"` gets the value `[true, false]`. Similarly, the top part (`"id": 4`) gets `"dimension": [false, true]`.
+For the two Dirichlet, it is a bit more complicated because we want reflective boundary conditions, that is we want to fix only one of the two coordinates. For instance, the left part of the mesh (`"id": 1`) needs to be fixed in $x$ (or equivalent can move only in $y$-direction). To do so we add an entry to the `"dirichlet_boundary"` array with `"id": 1` and `"value": [0, 0]`, that is zero displacements, and specify which `"dimension"` these boundaries need to be applied, in this case, only the $x$-direction so `"dimension"` gets the value `[true, false]`. Similarly, the top part (`"id": 4`) gets `"dimension": [false, true]`.
 
 
 ```json
@@ -114,7 +114,7 @@ The standalone `bc_setter` application shown in older versions of this tutorial 
 
 Boundary conditions are assigned through the JSON `boundary_conditions` section using the IDs of boundary faces or edges. For simple meshes, `geometry.surface_selection` can assign these IDs based on positions, as in the plate-with-hole example above. For meshes with existing tags, a per-face or per-edge tag file can also be referenced from `surface_selection`.
 
-See the [JSON input guide](../../json.md) and the [generated JSON specification](../../json_defaults_and_spec.md) for the currently supported selection options. The [JSON builder](https://polyfem.github.io/json-builder/) can help prepare the configuration.
+See the [JSON input guide](../json.md#selections) and the [generated JSON specification](../json_defaults_and_spec.md) for the currently supported selection options. The [JSON builder](https://polyfem.github.io/json-builder/) can help prepare the configuration.
 
 Time-Dependent Simulation
 -------------------------
@@ -126,11 +126,13 @@ To enable time-dependent simulation add
     "dt": 0.1
 }
 ```
-to the root of the JSON. The duration of the simulation is specified as `"tend"` and the number of time steps can either be set directly using `"time_steps"` or by specifying the time step size `"dt"` (`"dt"` has priority over `"time_steps"`).
+to the root of the JSON. The duration of the simulation is specified as `"tend"` and the number of time steps can either be set directly using `"time_steps"` or by specifying the time step size `"dt"`. Exactly two of `"tend"`, `"dt"`, and `"time_steps"` are required.
 
 You can also specify the time integration method using
 ```json
 "time": {
+    "tend": 1,
+    "dt": 0.1,
     "integrator": "ImplicitEuler"
 }
 ```
@@ -221,7 +223,7 @@ We specify boundary conditions and `"rhs"` (for the gravity) as:
 ```
 Here the mat is given a Dirichlet boundary condition for the left selection to stretch it to the left and the right selection to stretch it to the right.
 
-Since this is a contact problem we need to enable collision, **no other thing is needed**: `"contact": {"enabled": true}`, and run the simulation (the complete JSON script can be found [here](https://github.com/polyfem/polyfem-data/blob/397d67ebab70fdf66c2303bf0777f2da07b186d8/contact/examples/3D/large-ratios/sphere-mat.json)).
+Since this is a contact problem we need to enable collision, **no other thing is needed**: `"contact": {"enabled": true}`, and run the simulation (the complete JSON script can be found [here](https://github.com/polyfem/polyfem-data/blob/main/contact/examples/3D/large-ratios/sphere-mat.json)).
 
 The final results look like these where we sliced the scene in half to show the internal stresses.
 ![Sphere-mat](../img/sphere-mat-res.png)
