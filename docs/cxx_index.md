@@ -15,16 +15,13 @@ cmake ..
 make -j4
 ```
 
-### Optional
+Python 3, including its development headers, is required unless the Python expressions are disabled with `-DPOLYFEM_WITH_PYTHON=OFF`.
 
-Optionally, the formulas for higher-order bases can be computed at CMake time using a Python script. If you choose to do so, PolyFEM requires a working installation of Python and some additional packages to build correctly:
-
-- `numpy` and `sympy` (optional)
-- `quadpy` (optional)
+The code of the bases is generated and part of the repository, it is not computed during the build. The Python scripts to generate it again are in `src/polyfem/autogen` and require `numpy` and `sympy`.
 
 ## Usage
 
-The main executable, `./PolyFEM_bin`, can as command-line interface. Simply run:
+The main executable, `./PolyFEM_bin`, can be used as a command-line interface. Simply run:
 
 ```sh
 ./PolyFEM_bin --help
